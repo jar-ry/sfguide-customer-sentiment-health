@@ -23,7 +23,11 @@ function walk(dir) {
     if (!statSync(full).isDirectory()) continue;
     const route = relative("src/app", full).split("/").filter((x) => !/^\(.*\)$/.test(x));
     if (route[0] === "api") continue; // route handlers are left out of the export anyway
-    if (/^\[.+\]$/.test(name) && !reached(route)) aside.push(full);
+    // A layout can take its params from another route's pages (the meeting pack
+    // from the meeting pages): use the pattern it passes to paramsFor.
+    const layout = join(full, "layout.tsx");
+    const from = existsSync(layout) && /paramsFor\("([^"]+)"/.exec(readFileSync(layout, "utf8"));
+    if (/^\[.+\]$/.test(name) && !reached(from ? segs(from[1]) : route)) aside.push(full);
     else walk(full);
   }
 }
